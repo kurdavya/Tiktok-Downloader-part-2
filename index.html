@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+        h1 { color: #333; font-size: 24px; margin-bottom: 5px;}
+        input { 
+            padding: 12px; 
+            width: 100%; 
+            box-sizing: border-box;
+            border: 2px solid #ddd; 
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        input:focus { border-color: #FE2C55; outline: none; }
+        button { 
+            padding: 12px; 
+            width: 100%;
+            background: #FE2C55;
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover { background: #e0264b; }
+        #result { margin-top: 20px; font-size: 14px; text-align: left;}
+        
+        .download-btn { 
+            display: block; 
+            margin-top: 15px; 
+            padding: 12px; 
+            background: #20D5EC;
+            color: white; 
+            text-align: center;
+            text-decoration: none; 
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .hd-btn { 
+            display: block; 
+            margin-top: 10px; 
+            padding: 12px; 
+            background: #FFB703;
+            color: #333; 
+            text-align: center;
+            text-decoration: none; 
+            border-radius: 8px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>TikTok DL 🎵</h1>
+        <p style="color: #666; text-align: center;">Unduh video tanpa watermark</p>
+        
+        <input type="text" id="tiktokUrl" placeholder="Tempel link TikTok di sini...">
+        <button onclick="prosesVideo()">Download</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function prosesVideo() {
+            const urlInput = document.getElementById('tiktokUrl').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!urlInput) {
+                alert("Masukkan link terlebih dahulu!");
+                return;
+            }
+
+            resultDiv.innerHTML = "<p style='text-align:center;'><em>Memproses... (Tunggu sebentar)</em></p>";
+
+            try {
+                // Langsung mengambil data dari API publik TikTok
+                const response = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(urlInput)}`);
+                const resData = await response.json();
+
+                if (resData.code === 0) {
+                    const videoData = resData.data;
+                    
+                    let tombolHD = '';
+                    if (videoData.hdplay) {
+                        tombolHD = `<a href="${videoData.hdplay}" target="_blank" class="hd-btn">⭐ Download Kualitas HD</a>`;
+                    } else {
+                        tombolHD = `<p style="color: #888; font-size: 12px; margin-top: 10px; text-align:center;"><em>*Kualitas HD tidak tersedia.</em></p>`;
+                    }
+
+                    resultDiv.innerHTML = `
+                        <h3 style="color: green; margin-bottom: 5px; text-align:center;">Video Ditemukan!</h3>
+                        <p style="color: #666; font-size: 12px; margin-top: 0; text-align:center;"><b>${videoData.title}</b></p>
+                        
+                        <a href="${videoData.play}" target="_blank" class="download-btn">Download Kualitas Standar</a>
+                        ${tombolHD}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p style="color:red; text-align:center;">Error: Video tidak ditemukan atau diprivate.</p>`;
+                }
+
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color:red; text-align:center;">Gagal terhubung ke server API.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
